@@ -1,0 +1,46 @@
+{
+  "categories": {
+    "CNTT": "Faculty of Information Technology",
+    "TOAN": "Faculty of Mathematics"
+  },
+  "courses": {
+    "LMS-ATTT01": {
+      "category": "CNTT",
+      "title": "Information Security",
+      "lesson": "The Principle of Least Privilege",
+      "content": "Grant people only the permissions they need to do their work. Decide who should be able to read course material and who needs to edit it.",
+      "example": "An assigned instructor can edit their own course. An enrolled student can read the material, but does not need permission to manage activities.",
+      "assignment": "Design Course Permissions",
+      "prompt": "Create a view and edit permission table for an assigned instructor, an enrolled student, and an unenrolled student. Explain one denied action.",
+      "vi": {
+        "title": "An toàn thông tin",
+        "lesson": "Nguyên tắc đặc quyền tối thiểu",
+        "content": "Chỉ cấp cho mỗi người những quyền cần để hoàn thành công việc. Hãy xác định ai được đọc tài liệu và ai cần quyền sửa.",
+        "example": "Giảng viên được phân công có thể sửa khóa mình phụ trách. Sinh viên đã ghi danh được đọc tài liệu mà không cần quyền quản lý hoạt động.",
+        "assignment": "Thiết kế quyền cho khóa học",
+        "prompt": "Lập bảng quyền xem và sửa cho giảng viên phụ trách, sinh viên đã ghi danh và sinh viên chưa ghi danh. Giải thích một hành động bị từ chối."
+      }
+    },
+    "LMS-GT01": {
+      "category": "TOAN",
+      "title": "Calculus",
+      "lesson": "Limits of Sequences",
+      "content": "Find the limit of the sequence 1/n as n tends to infinity. Explain why its terms approach zero.",
+      "example": "When n doubles, 1/n is halved. For any positive distance from zero, you can choose n large enough for 1/n to fall within that distance.",
+      "assignment": "Explain a Limit with an Example",
+      "prompt": "Calculate the first five terms of 1/n. Find the smallest integer n for which 1/n is strictly less than 0.01 and explain your reasoning.",
+      "vi": {
+        "title": "Giải tích",
+        "lesson": "Giới hạn của dãy số",
+        "content": "Tìm giới hạn của dãy 1/n khi n tiến tới vô hạn. Giải thích vì sao các số hạng tiến về 0.",
+        "example": "Khi n tăng gấp đôi, 1/n giảm một nửa. Với mọi khoảng cách dương đến 0, có thể chọn n đủ lớn để 1/n nằm trong khoảng cách đó.",
+        "assignment": "Giải thích giới hạn bằng ví dụ",
+        "prompt": "Tính năm số hạng đầu của dãy 1/n. Tìm số nguyên n nhỏ nhất để 1/n nhỏ hơn 0,01 và giải thích."
+      }
+    }
+  },
+  "categories_vi": {
+    "CNTT": "Khoa Công nghệ thông tin",
+    "TOAN": "Khoa Toán"
+  }
+}

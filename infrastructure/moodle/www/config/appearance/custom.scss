@@ -1,0 +1,53 @@
+// Keep navigation and course layout native to Boost.
+.navbar.fixed-top {
+    border-bottom: 1px solid #d9e3e9;
+    box-shadow: 0 2px 8px rgba(23, 48, 62, .06);
+
+    .navbar-brand {
+        color: #164b56;
+        font-weight: 700;
+    }
+}
+
+.pagelayout-login #page {
+    background: radial-gradient(ellipse at top left, #d7eae6, transparent 52%),
+        linear-gradient(145deg, #eef5f4, #e9eff7);
+}
+
+.login-container {
+    border: 1px solid #d7e4ea;
+    border-radius: 1.25rem;
+    box-shadow: 0 20px 56px rgba(20, 50, 66, .12);
+
+    .login-heading {
+        color: #164b56;
+        font-weight: 700;
+    }
+}
+
+#page-header h1 {
+    color: #173b4b;
+    font-weight: 700;
+}
+
+.course-section .section-item,
+.block_myoverview .card {
+    border: 1px solid #d9e3e9;
+    border-radius: .875rem;
+}
+
+.course-section .activity-item {
+    border-radius: .625rem;
+}
+
+.k6-lesson {
+    max-width: 68ch;
+    line-height: 1.7;
+
+    .k6-practice {
+        background: #edf6f4;
+        border-inline-start: 4px solid #247a78;
+        border-radius: .375rem;
+        padding: 1rem 1.25rem;
+    }
+}

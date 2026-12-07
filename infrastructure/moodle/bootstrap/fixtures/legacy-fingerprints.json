@@ -1,0 +1,26 @@
+{
+  "categories": {
+    "CNTT": "fdd1ad0610f5cd185b8ac76f118930485034857685ba4585ce3620162fd0836a",
+    "TOAN": "0bbbecd000c820e55bfbe52a381f66279b3251285d4ecdf340be7bbf03139d30"
+  },
+  "courses": {
+    "LMS-ATTT01": {
+      "title": "d37a15569655fd5d9c46bcb46e5b2a799f3caec60c8e918fed7b705cda75dd35",
+      "section": "0e776f8a4ce34a8d125e53af743a6a545cb11eb9eea8a267c87001aa571cc219",
+      "page_name": "5bab5655f898881485d85a40a4aa7eaa358c4de193fd48f3e0884026ee8749b7",
+      "page_intro": "6215ebe2979458eaceefd1d209e069b6be6b52c83d3240cb38136c1f2a29a3ba",
+      "page_content": "bae250968cab10ea5ae4b0bfcc752bc4a7b38b158430e83d8497138dadf2282f",
+      "assign_name": "cb62133e9f44ec7f5bff09a27c7848fa5a318d334120bbdbfb4258140bc5c527",
+      "assign_intro": "4df697083274aa7867087793a6281c0704546f9d4d39f60c937d3f56075bdda3"
+    },
+    "LMS-GT01": {
+      "title": "8a6c5d9f92f1e5838a131088a1cdbae15b5343974d70402ee68eb5904b32a688",
+      "section": "3dbf7db44f5e607ae17224f6e1eb44c976b30a4a00e9f21c22b1c7f8f246b55a",
+      "page_name": "4218bb0e09a7016c29b102a381db0aca19082c5ff20687bad3f4db7f63f75e9f",
+      "page_intro": "6215ebe2979458eaceefd1d209e069b6be6b52c83d3240cb38136c1f2a29a3ba",
+      "page_content": "92484663c60b05dc45b8336acc8e703765e81b38d8648c57feaaa0838ab8ca7b",
+      "assign_name": "24281bc31886c35ee4d03adff6f53dcea290254022732ac817def853f6961062",
+      "assign_intro": "c6bb795e08e01d3fbff8e070c1dca1c8073012b0ac3c146d1aeb89a5b2328c6d"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+*.log
+__pycache__/
+backups/
+tests/
+gateway/
+README.md
+database/
+operations/

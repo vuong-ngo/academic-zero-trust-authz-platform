@@ -1,0 +1,114 @@
+name: k6-moodle-lab
+# Web, install, and cron use the same Moodle build and data volume.
+x-moodle: &moodle
+  image: ${COMPOSE_PROJECT_NAME:-k6-moodle-lab}-app:local
+  pull_policy: never
+  init: true
+  networks: [backend]
+  security_opt: [no-new-privileges:true]
+  logging: &rotated_logs
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+  environment: &moodle_environment
+    POSTGRES_DB: ${POSTGRES_DB:-moodle}
+    POSTGRES_USER: ${POSTGRES_USER:-moodle}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy infrastructure/moodle/.env.example to infrastructure/moodle/.env}
+    MOODLE_URL: ${MOODLE_URL:-http://localhost:8080}
+  volumes:
+    - moodledata:/var/www/moodledata
+
+services:
+  db:
+    extends:
+      file: ./database/compose.yaml
+      service: db
+    logging: *rotated_logs
+
+  # Run installation once and gate the web service on its exit status.
+  init:
+    <<: *moodle
+    user: www-data
+    cap_drop: [ALL]
+    entrypoint: [/bin/sh, /opt/init.sh]
+    environment:
+      <<: *moodle_environment
+      MOODLE_SITE_NAME: ${MOODLE_SITE_NAME:-Moodle LMS}
+      MOODLE_ADMIN_USER: ${MOODLE_ADMIN_USER:-admin}
+      MOODLE_ADMIN_EMAIL: ${MOODLE_ADMIN_EMAIL:-admin@lab.invalid}
+      MOODLE_ADMIN_PASSWORD: ${MOODLE_ADMIN_PASSWORD:?Set admin password}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  moodle:
+    <<: *moodle
+    build:
+      context: .
+      dockerfile: www/Dockerfile
+      args:
+        MOODLE_REF: ${MOODLE_REF:-v4.5.8}
+    environment:
+      <<: *moodle_environment
+      LAB_USER_PASSWORD: ${LAB_USER_PASSWORD:?Set lab password}
+    restart: unless-stopped
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [CMD, php, /opt/health.php]
+      start_period: 30s
+      interval: 15s
+      timeout: 10s
+      retries: 20
+  cron:
+    <<: *moodle
+    user: www-data
+    cap_drop: [ALL]
+    restart: unless-stopped
+    entrypoint: [/bin/sh, /opt/cron.sh]
+    healthcheck:
+      test: [CMD, php, /opt/cron-health.php]
+      start_period: 90s
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    depends_on:
+      moodle:
+        condition: service_healthy
+
+  gateway:
+    logging: *rotated_logs
+    pull_policy: never
+    build: ./gateway
+    image: ${COMPOSE_PROJECT_NAME:-k6-moodle-lab}-gateway:local
+    restart: unless-stopped
+    networks: [entry, backend]
+    ports:
+      - '${MOODLE_BIND_IP:-127.0.0.1}:${MOODLE_PORT:-8080}:8080'
+    environment:
+      MOODLE_URL: ${MOODLE_URL:-http://localhost:8080}
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    depends_on:
+      moodle:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'authority=$${MOODLE_URL#http://}; wget -qO /dev/null --header="Host: $${authority%/}" http://127.0.0.1:8080/login/index.php'
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+# The gateway is the sole host entry point. Application services stay on backend.
+networks:
+  backend:
+    internal: true
+  entry: {}
+volumes:
+  pgdata:
+  moodledata:
