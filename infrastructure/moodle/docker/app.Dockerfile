@@ -16,7 +16,8 @@ COPY config/moodle/appearance/custom.scss config/moodle/appearance/initial.scss 
 COPY config/php/php.ini /usr/local/etc/php/conf.d/lab.ini
 
 # Container runtime scripts (bootstrap, cron, health checks)
-COPY container/bootstrap/init.sh \
+COPY container/bootstrap/assessment.php \
+     container/bootstrap/init.sh \
      container/bootstrap/installed.php \
      container/bootstrap/lab.php \
      container/bootstrap/learning.php \
@@ -28,7 +29,7 @@ COPY container/bootstrap/init.sh \
      /opt/
 
 # Seed fixtures
-COPY fixtures/catalog.json fixtures/legacy-fingerprints.json /opt/
+COPY fixtures/catalog.json fixtures/learning-plan.json fixtures/legacy-fingerprints.json /opt/
 COPY fixtures/data.json /opt/sample/data.json
 
 # Bundle Vietnamese language pack at build time because the backend network has no internet access.

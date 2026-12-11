@@ -125,6 +125,7 @@ class LabConfigurationTests(unittest.TestCase):
         for name in ('moodle', 'cron', 'init'):
             self.assertEqual([m['source'] for m in services[name]['volumes']], ['moodledata'])
         self.assertNotIn('MOODLE_ADMIN_PASSWORD', services['moodle']['environment'])
+        self.assertEqual(services['moodle']['environment']['MOODLE_DEFAULT_LANGUAGE'], 'vi')
         self.assertNotIn('LAB_USER_PASSWORD', services['cron']['environment'])
         self.assertEqual(services['moodle']['build']['dockerfile'], 'docker/app.Dockerfile')
         self.assertEqual(services['gateway']['build']['dockerfile'], 'docker/gateway.Dockerfile')
@@ -260,6 +261,28 @@ class LabConfigurationTests(unittest.TestCase):
             {k: v['khoa'] for k, v in moodle_data['syllabi'].items()},
             {k: v['khoa'] for k, v in canonical_data['syllabi'].items()},
         )
+
+    def test_learning_plan_has_valid_bilingual_assessments_for_each_course(self):
+        catalog = json.loads((LAB / 'fixtures/catalog.json').read_text(encoding='utf-8'))
+        plan = json.loads((LAB / 'fixtures/learning-plan.json').read_text(encoding='utf-8'))
+        self.assertEqual(set(plan['courses']), set(catalog['courses']))
+        self.assertGreater(plan['quiz_close_days'], plan['assignment_due_days'])
+        self.assertGreater(plan['assignment_due_days'], 0)
+        self.assertGreater(plan['quiz_minutes'], 0)
+        self.assertGreater(plan['quiz_attempts'], 0)
+        for code, course in plan['courses'].items():
+            with self.subTest(course=code):
+                for field in ('outcome', 'discussion'):
+                    self.assertEqual(set(course[field]), {'en', 'vi'})
+                    self.assertTrue(all(text.strip() for text in course[field].values()))
+                self.assertGreaterEqual(len(course['questions']), 3)
+                for question in course['questions']:
+                    self.assertTrue(question['en'].strip() and question['vi'].strip())
+                    english, vietnamese = question['answers_en'], question['answers_vi']
+                    self.assertGreaterEqual(len(english), 2)
+                    self.assertEqual(len(english), len(vietnamese))
+                    self.assertTrue(all(text.strip() for text in english + vietnamese))
+                    self.assertIn(question['correct'], range(len(english)))
 
     def test_shell_and_python_script_syntax(self):
         for name in ('manage.sh', 'scripts/backup.sh', 'container/bootstrap/init.sh', 'container/cron/cron.sh'):

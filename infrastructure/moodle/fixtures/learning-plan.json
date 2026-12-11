@@ -1,0 +1,74 @@
+{
+  "assignment_due_days": 7,
+  "quiz_close_days": 14,
+  "quiz_minutes": 10,
+  "quiz_attempts": 1,
+  "courses": {
+    "LMS-ATTT01": {
+      "outcome": {
+        "en": "Explain least privilege and justify who may view or edit a course.",
+        "vi": "Giải thích nguyên tắc đặc quyền tối thiểu và biện minh quyền xem, sửa khóa học."
+      },
+      "discussion": {
+        "en": "Should an enrolled student be allowed to edit course activities? Post one argument and respond to a classmate's example.",
+        "vi": "Sinh viên đã ghi danh có nên được sửa hoạt động học tập không? Đăng một lập luận và phản hồi ví dụ của một bạn học."
+      },
+      "questions": [
+        {
+          "en": "Which permissions should an enrolled student receive for a lesson?",
+          "vi": "Sinh viên đã ghi danh cần quyền nào đối với một bài học?",
+          "answers_en": ["View the lesson", "Manage activities", "Edit other students' grades"],
+          "answers_vi": ["Xem bài học", "Quản lý hoạt động", "Sửa điểm của sinh viên khác"],
+          "correct": 0
+        },
+        {
+          "en": "Who should edit the activities of a course?",
+          "vi": "Ai nên được chỉnh sửa các hoạt động trong khóa học?",
+          "answers_en": ["Every lecturer", "The assigned instructor", "Every enrolled student"],
+          "answers_vi": ["Mọi giảng viên", "Giảng viên được phân công", "Mọi sinh viên đã ghi danh"],
+          "correct": 1
+        },
+        {
+          "en": "A course has a restricted lesson. What should happen when an unenrolled student requests it?",
+          "vi": "Một bài học chỉ dành cho người đã ghi danh. Hệ thống nên làm gì khi sinh viên chưa ghi danh yêu cầu xem?",
+          "answers_en": ["Grant temporary edit access", "Display the lesson", "Deny access"],
+          "answers_vi": ["Cấp quyền sửa tạm thời", "Hiển thị bài học", "Từ chối truy cập"],
+          "correct": 2
+        }
+      ]
+    },
+    "LMS-GT01": {
+      "outcome": {
+        "en": "Explain why 1/n converges to zero and choose a bound for a given tolerance.",
+        "vi": "Giải thích vì sao 1/n hội tụ về 0 và xác định ngưỡng cho một sai số cho trước."
+      },
+      "discussion": {
+        "en": "Give a tolerance and explain how to choose n so that 1/n is smaller. Comment on a classmate's bound.",
+        "vi": "Chọn một sai số và giải thích cách tìm n để 1/n nhỏ hơn sai số đó. Nhận xét cách chọn ngưỡng của một bạn học."
+      },
+      "questions": [
+        {
+          "en": "What is the limit of 1/n as n increases without bound?",
+          "vi": "Giới hạn của 1/n khi n tiến tới vô hạn là bao nhiêu?",
+          "answers_en": ["0", "1", "Infinity"],
+          "answers_vi": ["0", "1", "Vô hạn"],
+          "correct": 0
+        },
+        {
+          "en": "What is the smallest positive integer n such that 1/n < 0.01?",
+          "vi": "Số nguyên dương n nhỏ nhất để 1/n < 0,01 là bao nhiêu?",
+          "answers_en": ["99", "101", "100"],
+          "answers_vi": ["99", "101", "100"],
+          "correct": 1
+        },
+        {
+          "en": "What happens to 1/n when n doubles?",
+          "vi": "Khi n tăng gấp đôi, 1/n thay đổi thế nào?",
+          "answers_en": ["It doubles", "It stays the same", "It is halved"],
+          "answers_vi": ["Tăng gấp đôi", "Giữ nguyên", "Giảm một nửa"],
+          "correct": 2
+        }
+      ]
+    }
+  }
+}

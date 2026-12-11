@@ -8,6 +8,7 @@
 !config/php/php.ini
 
 # Scripts packaged into the image
+!container/bootstrap/assessment.php
 !container/bootstrap/init.sh
 !container/bootstrap/installed.php
 !container/bootstrap/lab.php
@@ -21,4 +22,5 @@
 # Seed data
 !fixtures/catalog.json
 !fixtures/data.json
+!fixtures/learning-plan.json
 !fixtures/legacy-fingerprints.json

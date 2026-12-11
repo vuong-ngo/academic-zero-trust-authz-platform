@@ -19,6 +19,7 @@ x-moodle: &moodle
     POSTGRES_USER: ${POSTGRES_USER:-moodle}
     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run bash infrastructure/moodle/manage.sh configure}
     MOODLE_URL: ${MOODLE_URL:-http://localhost:8080}
+    MOODLE_DEFAULT_LANGUAGE: ${MOODLE_DEFAULT_LANGUAGE:-vi}
   volumes:
     - moodledata:/var/www/moodledata
 

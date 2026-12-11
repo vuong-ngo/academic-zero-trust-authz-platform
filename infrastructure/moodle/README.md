@@ -1,6 +1,6 @@
 # Moodle LMS
 
-This self-contained Docker lab demonstrates course access, enrolment, online submissions, and grading in Moodle. English is the default. Users can switch to Vietnamese for the interface and the sample course material.
+This self-contained Docker lab demonstrates course access, enrolment, course planning, discussions, assignments, timed quizzes and grading. Vietnamese is the default. Users can switch to English for the interface and sample course material, or set `MOODLE_DEFAULT_LANGUAGE=en` for the whole lab.
 
 ## Start the lab
 
@@ -27,6 +27,12 @@ The `network` command updates the gateway binding, published port and Moodle URL
 
 `demo` builds the images, starts the services, seeds the courses, and runs the smoke test. You can rerun it against an existing lab. It updates original starter content from earlier releases to include both languages and retains edits, submissions, and grades. The K6 usernames and course codes are stable identifiers used by the project test cases.
 
+## Course template
+
+Each of the two sample courses has a study plan with an outcome, learning sequence and assessment schedule, a lesson, a guided discussion, an assignment and a three-question quiz. The quiz defaults to one 10-minute attempt and a 14-day availability window. New assignments have a seven-day due date. Moodle tracks activity completion in these courses. These durations are demo values in [`fixtures/learning-plan.json`](fixtures/learning-plan.json). [HCMUE online-learning regulations, Articles 5–8](https://panew.hcmue.edu.vn/images/Binh/Quy-dinh-dao-tao-boi-duong-truc-tuyen.pdf)
+
+An existing lab needs a rebuild before running the updated seed. Run `bash manage.sh demo` to add missing activities with stable IDs. Seed preserves existing activity dates, submitted work, quiz attempts and grades. Existing editable grading rules still control how items contribute to the course grade. Use the course editor to adjust deadlines for an actual cohort.
+
 ## User guide
 
 | Account         | Course                | Access                                |
@@ -47,9 +53,9 @@ Moodle uses its community Vietnamese language pack. Some interface labels still 
 ### Student
 
 1. Log in and open **My courses**.
-2. Open **Information Security** and read **The Principle of Least Privilege**, or open **Calculus** and read **Limits of Sequences**.
-3. Open the course assignment, select **Add submission**, enter your answer, and select **Save changes**. Reopen the assignment to review your submission or feedback.
-4. Open **Grades** in the course to view published marks.
+2. Open the course and read **Kế hoạch học tập / Study Plan** for the outcome and schedule. Read the lesson, then contribute to **Thảo luận học phần / Course Discussion**.
+3. Open the assignment, select **Add submission**, enter your answer and save it. Reopen it to review feedback.
+4. Complete **Trắc nghiệm củng cố / Knowledge Check** before it closes. Check activity completion in the course and published marks in **Grades**.
 
 ### Instructor
 
@@ -65,7 +71,7 @@ Use **Site administration** for user accounts, categories, courses, and schedule
 
 ```mermaid
 flowchart LR
-    Browser["Browser · localhost:8080"] --> Gateway["Nginx gateway"]
+    Browser["Browser · MOODLE_URL"] --> Gateway["Nginx gateway"]
     subgraph Backend["Internal Docker network"]
         Moodle["Moodle · Apache and PHP"]
         Installer["One-time installer"]
@@ -104,7 +110,7 @@ The CLI builds one application image shared by `moodle`, `init`, and `cron`, plu
 | `docker/`         | Dockerfiles for the shared Moodle app image (`app.Dockerfile`) and Nginx (`gateway.Dockerfile`)     |
 | `config/`         | Runtime configurations: Moodle (`config.php`, Boost SCSS), PHP (`php.ini`), and Nginx (`nginx.conf`)|
 | `container/`      | Scripts packaged into `/opt/` inside the container (`bootstrap/`, `cron/`, `health/`)               |
-| `fixtures/`       | Bilingual course catalog, domain data (`data.json`), and legacy fingerprint fixtures                |
+| `fixtures/`       | Bilingual course catalog, learning plan and question bank, domain data, and migration fingerprints                |
 | `scripts/`        | Host-side operational scripts (`configure.py`, `backup.sh`, `check-http.py`)                        |
 | `tests/`          | Host-side configuration and fixture checks                                                          |
 
