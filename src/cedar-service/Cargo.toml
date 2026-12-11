@@ -1,0 +1,18 @@
+[package]
+name = "k6-cedar-service"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+description = "Cedar authorization microservice (IF-04) for LMS and CTĐT fine-grained authz lab"
+
+[dependencies]
+axum = "0.8"
+cedar-policy = "4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal"] }
+
+[dev-dependencies]
+serde_yaml = "0.9"
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"

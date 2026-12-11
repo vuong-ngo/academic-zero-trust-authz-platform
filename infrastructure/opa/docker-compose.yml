@@ -1,0 +1,45 @@
+name: opa-lab
+
+x-logging: &rotated_logs
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  opa:
+    image: ${OPA_IMAGE:-openpolicyagent/opa:1.9.0-static}
+    command:
+      - "run"
+      - "--server"
+      - "--addr=0.0.0.0:8181"
+      - "--authorization=basic"
+      - "--disable-telemetry"
+      - "--log-format=json"
+      - "--log-level=${OPA_LOG_LEVEL:-info}"
+      - "/policies"
+      - "/data/data.json"
+    networks: [authz_net]
+    ports:
+      - "${OPA_BIND_IP:-127.0.0.1}:${OPA_PORT:-8181}:8181"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    logging: *rotated_logs
+    restart: unless-stopped
+    volumes:
+      - type: bind
+        source: ../../policies/opa
+        target: /policies
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ../../data/sample/data.json
+        target: /data/data.json
+        read_only: true
+        bind:
+          create_host_path: false
+
+networks:
+  authz_net: {}

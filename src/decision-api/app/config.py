@@ -1,4 +1,4 @@
-"""Runtime configuration for the Decision API."""
+"""Runtime configuration for the Unified Decision API (IF-01 / IF-05)."""
 
 from __future__ import annotations
 
@@ -21,6 +21,7 @@ class Settings:
     keycloak_url: str
     keycloak_realm: str
     keycloak_client_id: str
+    keycloak_token_client_id: str
     keycloak_client_secret: str
     lab_user_password: str
     lab_subject_mode: bool
@@ -37,6 +38,7 @@ class Settings:
             keycloak_url=os.getenv("KEYCLOAK_URL", "http://keycloak:8080").rstrip("/"),
             keycloak_realm=os.getenv("KEYCLOAK_REALM", "k6-lab"),
             keycloak_client_id=os.getenv("KEYCLOAK_CLIENT_ID", "k6-decision-api"),
+            keycloak_token_client_id=os.getenv("KEYCLOAK_TOKEN_CLIENT_ID", "k6-lab-runner"),
             keycloak_client_secret=os.getenv("KEYCLOAK_CLIENT_SECRET", ""),
             lab_user_password=os.getenv(
                 "LAB_USER_PASSWORD",
