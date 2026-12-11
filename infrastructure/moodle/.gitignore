@@ -1,4 +1,2 @@
+# Snapshots produced by scripts/backup.sh.
 /backups/
-.env
-.env.*
-!.env.example

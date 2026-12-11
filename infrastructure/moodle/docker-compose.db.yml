@@ -1,7 +1,7 @@
-# Imported by the root Compose file, which owns the network and named volume.
+# Standalone PostgreSQL service definition extended by infrastructure/moodle/docker-compose.yml.
 services:
   db:
-    image: postgres:16-bookworm
+    image: ${POSTGRES_IMAGE:-postgres:16-bookworm}
     networks: [backend]
     security_opt: [no-new-privileges:true]
     restart: unless-stopped

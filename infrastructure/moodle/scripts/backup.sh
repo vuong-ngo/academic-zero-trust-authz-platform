@@ -2,7 +2,7 @@
 # Offline consistent snapshot: stop both writers before dumping DB and files.
 set -euo pipefail
 HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-dc=(docker compose --env-file "$HERE/.env" -f "$HERE/compose.yaml")
+dc=(docker compose --env-file "$HERE/.env" -f "$HERE/docker-compose.yml")
 "${dc[@]}" exec -T --user www-data moodle php /opt/installed.php
 umask 077
 mkdir -p "$HERE/backups"

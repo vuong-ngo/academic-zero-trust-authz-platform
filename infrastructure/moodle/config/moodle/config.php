@@ -20,8 +20,8 @@ $CFG->directorypermissions = 02770;
 $CFG->routerconfigured = false;
 $CFG->forcelogin = true;
 $CFG->debugdisplay = false;
-// English is the default. Users can switch to the Vietnamese pack in the image.
-$CFG->lang = 'en';
+// Vietnamese is the default. Users can choose either bundled language.
+$CFG->lang = getenv('MOODLE_DEFAULT_LANGUAGE') === 'en' ? 'en' : 'vi';
 $CFG->autolang = false;
 $CFG->langmenu = true;
 $CFG->langlist = 'en,vi';

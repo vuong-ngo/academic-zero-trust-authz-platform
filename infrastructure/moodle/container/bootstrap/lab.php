@@ -9,11 +9,24 @@ require_once('/opt/learning.php');
 $data = json_decode(file_get_contents('/opt/sample/data.json'), true, 512, JSON_THROW_ON_ERROR);
 $catalog = json_decode(file_get_contents('/opt/catalog.json'), true, 512, JSON_THROW_ON_ERROR);
 $legacy = json_decode(file_get_contents('/opt/legacy-fingerprints.json'), true, 512, JSON_THROW_ON_ERROR);
+$schedule = json_decode(file_get_contents('/opt/learning-plan.json'), true, 512, JSON_THROW_ON_ERROR);
 $check = in_array('--check', $argv, true);
+$factory = \core\lock\lock_config::get_lock_factory('k6_moodle_lab');
+$lock = $factory->get_lock('course-fixtures', 30);
+if (!$lock) {
+    throw new RuntimeException('The Moodle lab fixtures are already in use.');
+}
+register_shutdown_function([$lock, 'release']);
 // Course creation and enrolment run under the Moodle administrator in this CLI only.
 \core\session\manager::set_user(get_admin());
 configure_lab_appearance($check);
 configure_lab_languages($check);
+if (empty($CFG->enablecompletion)) {
+    if ($check) {
+        throw new RuntimeException('Run seed to enable Moodle completion tracking.');
+    }
+    set_config('enablecompletion', 1);
+}
 $manual = enrol_get_plugin('manual');
 if (!$manual || !enrol_is_enabled('manual')) {
     throw new RuntimeException('Enable the manual enrolment plugin before running the fixture.');
@@ -65,10 +78,18 @@ foreach ($data['courses'] as $code => $assignment) {
         $course = create_course((object)[
             'shortname' => $code, 'fullname' => $title,
             'category' => $category, 'visible' => 1, 'format' => 'topics',
+            'enablecompletion' => 1,
         ]);
     }
     if (!$course) {
         throw new RuntimeException('Missing course: ' . $code);
+    }
+    if (empty($course->enablecompletion)) {
+        if ($check) {
+            throw new RuntimeException('Completion tracking is disabled in ' . $code);
+        }
+        update_course((object)['id' => $course->id, 'enablecompletion' => 1]);
+        $course = $DB->get_record('course', ['id' => $course->id], '*', MUST_EXIST);
     }
     if ((int)$course->category !== (int)$category) {
         if ($check) {
@@ -98,7 +119,7 @@ foreach ($data['courses'] as $code => $assignment) {
         throw new RuntimeException('Missing demo lesson: ' . $code);
     }
 
-    provision_lab_learning($course, $code, $sample, $previous, $check);
+    provision_lab_learning($course, $code, $sample, $previous, $schedule, $check);
 
     $instances = [];
     foreach (enrol_get_instances($course->id, true) as $candidate) {
