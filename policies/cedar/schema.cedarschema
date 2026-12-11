@@ -1,0 +1,23 @@
+entity User = {
+    role: String,
+    khoa: String,
+};
+
+entity Syllabus = {
+    khoa: String,
+};
+
+entity Course = {
+    instructors: Set<User>,
+    enrolled: Set<User>,
+};
+
+action "view" appliesTo {
+    principal: [User],
+    resource: [Syllabus, Course],
+};
+
+action "edit" appliesTo {
+    principal: [User],
+    resource: [Syllabus, Course],
+};

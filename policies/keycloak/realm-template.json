@@ -1,0 +1,210 @@
+{
+  "realm": "k6-lab",
+  "enabled": true,
+  "displayName": "Academic Authorization Lab",
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "roles": {
+    "realm": [
+      {
+        "name": "course:LMS-ATTT01:instructor",
+        "id": "67644b9c-66c3-5931-bc4d-229760a6da41"
+      },
+      {
+        "name": "course:LMS-ATTT01:student",
+        "id": "a8d8400f-c66f-542e-b7c7-117cefde420e"
+      },
+      {
+        "name": "course:LMS-GT01:instructor",
+        "id": "71841168-8e58-5ea0-97ad-6ffafcd0f46e"
+      },
+      {
+        "name": "course:LMS-GT01:student",
+        "id": "5ef80ffe-dec7-5a5a-beec-ca56690c05e1"
+      },
+      {
+        "name": "faculty:CNTT:instructor",
+        "id": "6e8079b5-c28d-54c5-ab95-405942584dad"
+      },
+      {
+        "name": "faculty:TOAN:instructor",
+        "id": "8565b98c-3d7c-55bf-98e3-a7e186832816"
+      },
+      {
+        "name": "giang_vien"
+      },
+      {
+        "name": "sinh_vien"
+      }
+    ]
+  },
+  "users": [
+    {
+      "username": "gv_cntt_01",
+      "enabled": true,
+      "firstName": "gv_cntt_01",
+      "lastName": "Lab",
+      "email": "gv_cntt_01@lab.invalid",
+      "emailVerified": true,
+      "attributes": {
+        "khoa": [
+          "CNTT"
+        ]
+      },
+      "realmRoles": [
+        "course:LMS-ATTT01:instructor",
+        "faculty:CNTT:instructor",
+        "giang_vien"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${KEYCLOAK_LAB_USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "gv_kiem_2khoa",
+      "enabled": true,
+      "firstName": "gv_kiem_2khoa",
+      "lastName": "Lab",
+      "email": "gv_kiem_2khoa@lab.invalid",
+      "emailVerified": true,
+      "attributes": {
+        "khoa": [
+          "CNTT"
+        ]
+      },
+      "realmRoles": [
+        "faculty:CNTT:instructor",
+        "giang_vien"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${KEYCLOAK_LAB_USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "gv_toan_01",
+      "enabled": true,
+      "firstName": "gv_toan_01",
+      "lastName": "Lab",
+      "email": "gv_toan_01@lab.invalid",
+      "emailVerified": true,
+      "attributes": {
+        "khoa": [
+          "TOAN"
+        ]
+      },
+      "realmRoles": [
+        "course:LMS-GT01:instructor",
+        "faculty:TOAN:instructor",
+        "giang_vien"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${KEYCLOAK_LAB_USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "sv_01",
+      "enabled": true,
+      "firstName": "sv_01",
+      "lastName": "Lab",
+      "email": "sv_01@lab.invalid",
+      "emailVerified": true,
+      "attributes": {
+        "khoa": [
+          "CNTT"
+        ]
+      },
+      "realmRoles": [
+        "course:LMS-ATTT01:student",
+        "sinh_vien"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${KEYCLOAK_LAB_USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "sv_02",
+      "enabled": true,
+      "firstName": "sv_02",
+      "lastName": "Lab",
+      "email": "sv_02@lab.invalid",
+      "emailVerified": true,
+      "attributes": {
+        "khoa": [
+          "CNTT"
+        ]
+      },
+      "realmRoles": [
+        "course:LMS-GT01:student",
+        "sinh_vien"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${KEYCLOAK_LAB_USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "sv_huy",
+      "enabled": true,
+      "firstName": "sv_huy",
+      "lastName": "Lab",
+      "email": "sv_huy@lab.invalid",
+      "emailVerified": true,
+      "attributes": {
+        "khoa": [
+          "CNTT"
+        ]
+      },
+      "realmRoles": [
+        "sinh_vien"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${KEYCLOAK_LAB_USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "k6-lab-runner",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true
+    },
+    {
+      "clientId": "k6-decision-api",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "clientAuthenticatorType": "client-secret",
+      "publicClient": false,
+      "secret": "${KEYCLOAK_CLIENT_SECRET}",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "authorizationServicesEnabled": true
+    }
+  ]
+}

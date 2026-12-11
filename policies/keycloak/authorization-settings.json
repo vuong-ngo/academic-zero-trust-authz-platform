@@ -1,0 +1,207 @@
+{
+  "allowRemoteResourceManagement": false,
+  "policyEnforcementMode": "ENFORCING",
+  "decisionStrategy": "UNANIMOUS",
+  "resources": [
+    {
+      "name": "syllabus:DC-CNTT-001",
+      "type": "syllabus",
+      "scopes": [
+        {
+          "name": "view"
+        },
+        {
+          "name": "edit"
+        }
+      ]
+    },
+    {
+      "name": "syllabus:DC-TOAN-001",
+      "type": "syllabus",
+      "scopes": [
+        {
+          "name": "view"
+        },
+        {
+          "name": "edit"
+        }
+      ]
+    },
+    {
+      "name": "course:LMS-ATTT01",
+      "type": "course",
+      "scopes": [
+        {
+          "name": "view"
+        },
+        {
+          "name": "edit"
+        }
+      ]
+    },
+    {
+      "name": "course:LMS-GT01",
+      "type": "course",
+      "scopes": [
+        {
+          "name": "view"
+        },
+        {
+          "name": "edit"
+        }
+      ]
+    }
+  ],
+  "scopes": [
+    {
+      "name": "view"
+    },
+    {
+      "name": "edit"
+    }
+  ],
+  "policies": [
+    {
+      "name": "faculty:CNTT:instructor",
+      "type": "role",
+      "logic": "POSITIVE",
+      "decisionStrategy": "AFFIRMATIVE",
+      "config": {
+        "roles": "[{\"id\": \"6e8079b5-c28d-54c5-ab95-405942584dad\", \"required\": false}]"
+      }
+    },
+    {
+      "name": "syllabus:DC-CNTT-001:view",
+      "type": "scope",
+      "logic": "POSITIVE",
+      "decisionStrategy": "AFFIRMATIVE",
+      "config": {
+        "resources": "[\"syllabus:DC-CNTT-001\"]",
+        "scopes": "[\"view\"]",
+        "applyPolicies": "[\"faculty:CNTT:instructor\"]"
+      }
+    },
+    {
+      "name": "syllabus:DC-CNTT-001:edit",
+      "type": "scope",
+      "logic": "POSITIVE",
+      "decisionStrategy": "AFFIRMATIVE",
+      "config": {
+        "resources": "[\"syllabus:DC-CNTT-001\"]",
+        "scopes": "[\"edit\"]",
+        "applyPolicies": "[\"faculty:CNTT:instructor\"]"
+      }
+    },
+    {
+      "name": "faculty:TOAN:instructor",
+      "type": "role",
+      "logic": "POSITIVE",
+      "decisionStrategy": "AFFIRMATIVE",
+      "config": {
+        "roles": "[{\"id\": \"8565b98c-3d7c-55bf-98e3-a7e186832816\", \"required\": false}]"
+      }
+    },
+    {
+      "name": "syllabus:DC-TOAN-001:view",
+      "type": "scope",
+      "logic": "POSITIVE",
+      "decisionStrategy": "AFFIRMATIVE",
+      "config": {
+        "resources": "[\"syllabus:DC-TOAN-001\"]",
+        "scopes": "[\"view\"]",
+        "applyPolicies": "[\"faculty:TOAN:instructor\"]"
+      }
+    },
+    {
+      "name": "syllabus:DC-TOAN-001:edit",
+      "type": "scope",
+      "logic": "POSITIVE",
+      "decisionStrategy": "AFFIRMATIVE",
+      "config": {
+        "resources": "[\"syllabus:DC-TOAN-001\"]",
+        "scopes": "[\"edit\"]",
+        "applyPolicies": "[\"faculty:TOAN:instructor\"]"
+      }
+    },
+    {
+      "name": "course:LMS-ATTT01:instructor",
+      "type": "role",
+      "logic": "POSITIVE",
+      "decisionStrategy": "AFFIRMATIVE",
+      "config": {
+        "roles": "[{\"id\": \"67644b9c-66c3-5931-bc4d-229760a6da41\", \"required\": false}]"
+      }
+    },
+    {
+      "name": "course:LMS-ATTT01:student",
+      "type": "role",
+      "logic": "POSITIVE",
+      "decisionStrategy": "AFFIRMATIVE",
+      "config": {
+        "roles": "[{\"id\": \"a8d8400f-c66f-542e-b7c7-117cefde420e\", \"required\": false}]"
+      }
+    },
+    {
+      "name": "course:LMS-ATTT01:view",
+      "type": "scope",
+      "logic": "POSITIVE",
+      "decisionStrategy": "AFFIRMATIVE",
+      "config": {
+        "resources": "[\"course:LMS-ATTT01\"]",
+        "scopes": "[\"view\"]",
+        "applyPolicies": "[\"course:LMS-ATTT01:instructor\", \"course:LMS-ATTT01:student\"]"
+      }
+    },
+    {
+      "name": "course:LMS-ATTT01:edit",
+      "type": "scope",
+      "logic": "POSITIVE",
+      "decisionStrategy": "AFFIRMATIVE",
+      "config": {
+        "resources": "[\"course:LMS-ATTT01\"]",
+        "scopes": "[\"edit\"]",
+        "applyPolicies": "[\"course:LMS-ATTT01:instructor\"]"
+      }
+    },
+    {
+      "name": "course:LMS-GT01:instructor",
+      "type": "role",
+      "logic": "POSITIVE",
+      "decisionStrategy": "AFFIRMATIVE",
+      "config": {
+        "roles": "[{\"id\": \"71841168-8e58-5ea0-97ad-6ffafcd0f46e\", \"required\": false}]"
+      }
+    },
+    {
+      "name": "course:LMS-GT01:student",
+      "type": "role",
+      "logic": "POSITIVE",
+      "decisionStrategy": "AFFIRMATIVE",
+      "config": {
+        "roles": "[{\"id\": \"5ef80ffe-dec7-5a5a-beec-ca56690c05e1\", \"required\": false}]"
+      }
+    },
+    {
+      "name": "course:LMS-GT01:view",
+      "type": "scope",
+      "logic": "POSITIVE",
+      "decisionStrategy": "AFFIRMATIVE",
+      "config": {
+        "resources": "[\"course:LMS-GT01\"]",
+        "scopes": "[\"view\"]",
+        "applyPolicies": "[\"course:LMS-GT01:instructor\", \"course:LMS-GT01:student\"]"
+      }
+    },
+    {
+      "name": "course:LMS-GT01:edit",
+      "type": "scope",
+      "logic": "POSITIVE",
+      "decisionStrategy": "AFFIRMATIVE",
+      "config": {
+        "resources": "[\"course:LMS-GT01\"]",
+        "scopes": "[\"edit\"]",
+        "applyPolicies": "[\"course:LMS-GT01:instructor\"]"
+      }
+    }
+  ]
+}
