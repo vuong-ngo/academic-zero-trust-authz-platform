@@ -1,0 +1,52 @@
+name: decision-api-lab
+
+x-logging: &rotated_logs
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  decision-api:
+    build:
+      context: ../../src/decision-api
+      dockerfile: ../../infrastructure/decision-api/docker/app.Dockerfile
+    image: ${API_IMAGE:-decision-api:local}
+    pull_policy: never
+    networks: [authz_net]
+    ports:
+      - "${API_BIND_IP:-127.0.0.1}:${API_PORT:-8000}:8000"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    logging: *rotated_logs
+    restart: unless-stopped
+    environment:
+      OPA_URL: ${OPA_URL:-http://opa:8181}
+      CEDAR_URL: ${CEDAR_URL:-http://cedar:8182}
+      KEYCLOAK_URL: ${KEYCLOAK_URL:-http://keycloak:8080}
+      KEYCLOAK_REALM: ${KEYCLOAK_REALM:-k6-lab}
+      KEYCLOAK_CLIENT_ID: ${KEYCLOAK_CLIENT_ID:-k6-decision-api}
+      KEYCLOAK_TOKEN_CLIENT_ID: ${KEYCLOAK_TOKEN_CLIENT_ID:-k6-lab-runner}
+      KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET:-}
+      KEYCLOAK_LAB_USER_PASSWORD: ${KEYCLOAK_LAB_USER_PASSWORD:-}
+      LAB_SUBJECT_MODE: ${LAB_SUBJECT_MODE:-true}
+      ENGINE_TIMEOUT_SECONDS: ${ENGINE_TIMEOUT_SECONDS:-5.0}
+      KEYCLOAK_TOKEN_REFRESH_MARGIN_SECONDS: ${KEYCLOAK_TOKEN_REFRESH_MARGIN_SECONDS:-30.0}
+      AUDIT_LOG_PATH: ${AUDIT_LOG_PATH:-/app/logs/decisions.jsonl}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "8", "http://127.0.0.1:8000/ready"]
+      start_period: 5s
+      interval: 10s
+      timeout: 10s
+      retries: 10
+    volumes:
+      - api_logs:/app/logs
+
+networks:
+  authz_net: {}
+
+volumes:
+  api_logs:

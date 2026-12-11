@@ -1,0 +1,45 @@
+name: cedar-lab
+
+x-logging: &rotated_logs
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  cedar:
+    build:
+      context: ../../src/cedar-service
+      dockerfile: ../../infrastructure/cedar-service/docker/app.Dockerfile
+    image: ${CEDAR_IMAGE:-cedar-lab:local}
+    pull_policy: never
+    networks: [authz_net]
+    ports:
+      - "${CEDAR_BIND_IP:-127.0.0.1}:${CEDAR_PORT:-8182}:8182"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    logging: *rotated_logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8182/health >/dev/null || exit 1"]
+      start_period: 5s
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - type: bind
+        source: ../../policies/cedar
+        target: /policies
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ../../data/sample/data.json
+        target: /data/data.json
+        read_only: true
+        bind:
+          create_host_path: false
+
+networks:
+  authz_net: {}

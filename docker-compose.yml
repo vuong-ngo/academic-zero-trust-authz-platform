@@ -1,0 +1,33 @@
+name: academic-zero-trust-authz
+
+# Unified root Docker Compose for the Authorization Platform (Keycloak, OPA, Cedar, Decision API).
+# All four runtime services share `authz_net` for internal service-to-service communication while
+# keeping `keycloak-db` isolated on `keycloak_backend` (internal: true).
+#
+# Note: Moodle LMS (`infrastructure/moodle/docker-compose.yml`) is intentionally kept as an independent
+# Compose project (`k6-moodle-lab`) so its local build image tags (`k6-moodle-lab-app:local`),
+# volumes (`k6-moodle-lab_pgdata`, `k6-moodle-lab_moodledata`), and lifecycle stay cleanly isolated.
+#
+# Prerequisites before `docker compose up -d --build --wait`:
+#   python3 infrastructure/keycloak/scripts/render_realm.py prepare
+include:
+  - path: ./infrastructure/keycloak/docker-compose.yml
+    project_directory: ./infrastructure/keycloak
+    env_file:
+      - ${KEYCLOAK_ENV_FILE:-./infrastructure/keycloak/.env}
+
+  - path: ./infrastructure/opa/docker-compose.yml
+    project_directory: ./infrastructure/opa
+    env_file:
+      - ./infrastructure/opa/.env.example
+
+  - path: ./infrastructure/cedar-service/docker-compose.yml
+    project_directory: ./infrastructure/cedar-service
+    env_file:
+      - ./infrastructure/cedar-service/.env.example
+
+  - path: ./infrastructure/decision-api/docker-compose.yml
+    project_directory: ./infrastructure/decision-api
+    env_file:
+      - ./infrastructure/decision-api/.env.example
+      - ${KEYCLOAK_ENV_FILE:-./infrastructure/keycloak/.env}

@@ -1,0 +1,59 @@
+name: keycloak-lab
+
+x-logging: &rotated_logs
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  keycloak-db:
+    extends:
+      file: ./docker-compose.db.yml
+      service: keycloak-db
+    logging: *rotated_logs
+
+  keycloak:
+    image: ${KEYCLOAK_IMAGE:-quay.io/keycloak/keycloak:26.4.7}
+    command: ["start-dev", "--import-realm"]
+    networks: [keycloak_backend, authz_net]
+    security_opt: [no-new-privileges:true]
+    logging: *rotated_logs
+    restart: unless-stopped
+    environment:
+      KC_DB: postgres
+      KC_DB_URL_HOST: ${KEYCLOAK_DB_HOST:-keycloak-db}
+      KC_DB_URL_PORT: ${KEYCLOAK_DB_PORT:-5432}
+      KC_DB_URL_DATABASE: ${KEYCLOAK_DB_NAME:-keycloak}
+      KC_DB_USERNAME: ${KEYCLOAK_DB_USER:-keycloak}
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Run python3 infrastructure/keycloak/scripts/render_realm.py configure}
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER:-lab-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Run python3 infrastructure/keycloak/scripts/render_realm.py configure}
+      KC_HOSTNAME: ${KEYCLOAK_HOSTNAME:-http://localhost:8081}
+      KC_HEALTH_ENABLED: "true"
+    depends_on:
+      keycloak-db:
+        condition: service_healthy
+    ports:
+      - "${KEYCLOAK_BIND_IP:-127.0.0.1}:${KEYCLOAK_PORT:-8081}:8080"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '200 OK' <&3"]
+      start_period: 20s
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - type: bind
+        source: ./.runtime/import/k6-lab-realm.json
+        target: /opt/keycloak/data/import/k6-lab-realm.json
+        read_only: true
+        bind:
+          create_host_path: false
+
+networks:
+  keycloak_backend:
+    internal: true
+  authz_net: {}
+
+volumes:
+  keycloak_pgdata:

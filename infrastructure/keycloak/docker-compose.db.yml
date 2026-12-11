@@ -1,0 +1,18 @@
+# Standalone PostgreSQL service definition extended by infrastructure/keycloak/docker-compose.yml.
+services:
+  keycloak-db:
+    image: ${KEYCLOAK_DB_IMAGE:-postgres:16-bookworm}
+    networks: [keycloak_backend]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${KEYCLOAK_DB_NAME:-keycloak}
+      POSTGRES_USER: ${KEYCLOAK_DB_USER:-keycloak}
+      POSTGRES_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Run python3 infrastructure/keycloak/scripts/render_realm.py configure}
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    volumes:
+      - keycloak_pgdata:/var/lib/postgresql/data
