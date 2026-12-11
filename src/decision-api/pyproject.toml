@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=69.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "k6-decision-api"
+version = "1.0.0"
+description = "Unified Authorization Decision API (IF-01 / IF-05) for Keycloak, OPA, and Cedar (SRS-TTTN-K6)."
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.115.12",
+    "uvicorn[standard]==0.34.2",
+    "httpx==0.28.1",
+    "pydantic==2.11.4",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*"]
