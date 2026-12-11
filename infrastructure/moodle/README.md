@@ -11,7 +11,7 @@ bash manage.sh configure  # First run only
 bash manage.sh demo
 ```
 
-Open the address in `MOODLE_URL`. The default is [http://localhost:8080](http://localhost:8080). The admin username is `admin`. Its password is stored in `MOODLE_ADMIN_PASSWORD` in the local `.env` file. All demo accounts use `LAB_USER_PASSWORD`. To change the port or bind the gateway to a specific host address, update `MOODLE_BIND_IP`, `MOODLE_PORT`, and `MOODLE_URL` together.
+Open the address in `MOODLE_URL`. The default is [http://localhost:8080](http://localhost:8080). The local `.env` sets the admin username (`MOODLE_ADMIN_USER`, default `admin`), admin password (`MOODLE_ADMIN_PASSWORD`) and demo account password (`LAB_USER_PASSWORD`). The gateway serves HTTP on the host binding set by `MOODLE_BIND_IP` and `MOODLE_PORT`. Set `MOODLE_URL` to the matching browser address, including the port.
 
 `demo` builds the images, starts the services, seeds the courses, and runs the smoke test. You can rerun it against an existing lab. It updates original starter content from earlier releases to include both languages and retains edits, submissions, and grades. The K6 usernames and course codes are stable identifiers used by the project test cases.
 
@@ -84,18 +84,31 @@ The CLI builds one application image shared by `moodle`, `init`, and `cron`, plu
 
 ## Project layout
 
-| Path                    | Purpose                                                                                             |
-| ----------------------- | --------------------------------------------------------------------------------------------------- |
-| `compose.yaml`          | Stack entry point, shared images, service order, networks, and volumes                              |
-| `database/compose.yaml` | PostgreSQL service, environment, readiness probe, and volume mount. Loaded by the root Compose file |
-| `www/`                  | Moodle Dockerfile, PHP settings, Boost styles, and web health check                                 |
-| `gateway/`              | Nginx image and reverse proxy configuration                                                         |
-| `bootstrap/`            | Install, version check, branding, seed, and fixtures                                                |
-| `cron/`                 | Scheduled task worker and its health check                                                          |
-| `operations/`           | Environment generation and backup scripts                                                           |
-| `tests/`                | Host-side configuration and fixture checks                                                          |
+| Path              | Purpose                                                                                             |
+| ----------------- | --------------------------------------------------------------------------------------------------- |
+| `compose.yaml`    | Stack entry point, shared images, service order, networks, and volumes                              |
+| `compose.db.yaml`  | PostgreSQL service, environment, readiness probe, and volume mount. Loaded by Moodle's `compose.yaml` |
+| `.env.example`     | Environment template for validation and credential generation |
+| `docker/`         | Dockerfiles for the shared Moodle app image (`app.Dockerfile`) and Nginx (`gateway.Dockerfile`)     |
+| `config/`         | Runtime configurations: Moodle (`config.php`, Boost SCSS), PHP (`php.ini`), and Nginx (`nginx.conf`)|
+| `container/`      | Scripts packaged into `/opt/` inside the container (`bootstrap/`, `cron/`, `health/`)               |
+| `fixtures/`       | Bilingual course catalog, domain data (`data.json`), and legacy fingerprint fixtures                |
+| `scripts/`        | Host-side operational scripts (`configure.py`, `backup.sh`, `check-http.py`)                        |
+| `tests/`          | Host-side configuration and fixture checks                                                          |
 
-Run Compose and `manage.sh` from the lab root. The web build uses `www/Dockerfile` with the lab root as its build context because the installer and cron share that image.
+Run Compose and `manage.sh` from the lab root. Both images build with the lab root as their context (`docker/app.Dockerfile` and `docker/gateway.Dockerfile`).
+
+## Configuration and ignore files
+
+| File | Scope |
+|---|---|
+| [Repository .gitignore](../../.gitignore) | Keeps local `.env` files out of Git and allows `.env.example` to be tracked. |
+| [Lab .gitignore](.gitignore) | Excludes snapshots saved under this lab's `backups/`. |
+| [Lab .dockerignore](.dockerignore) | Excludes lab files by default for Dockerfiles without a dedicated list. |
+| [App Dockerfile ignore](docker/app.Dockerfile.dockerignore) | Includes the Moodle/PHP configuration, runtime scripts and fixtures named by the app image's `COPY` instructions. |
+| [Gateway Dockerfile ignore](docker/gateway.Dockerfile.dockerignore) | Includes `config/nginx/nginx.conf` as the gateway's sole application input. |
+
+Run `bash manage.sh configure` to generate private credentials in `.env`. The `replace-for-lab` values in `.env.example` are placeholders for template validation. Docker uses the Dockerfile-specific list for each image. When adding a `COPY` input, add the matching path to that image's list and run the host-side tests. [Docker build context](https://docs.docker.com/build/concepts/context/)
 
 ## Operate the lab
 
@@ -110,6 +123,6 @@ Run Compose and `manage.sh` from the lab root. The web build uses `www/Dockerfil
 | `bash manage.sh down`                           | Stop services and retain the volumes                                                                        |
 | `bash manage.sh purge --volumes`                | Delete the lab database and file volumes. Backups and the environment file remain                           |
 
-For a second instance, use a different `COMPOSE_PROJECT_NAME` and port. Update `www/config/appearance/` to customize the theme and run `demo` to apply it. Edit existing teaching content through Moodle.
+For a second instance, use a different `COMPOSE_PROJECT_NAME` and port. Update `config/moodle/appearance/` to customize the theme and run `demo` to apply it. Edit existing teaching content through Moodle.
 
 Run host-side tests with `python3 -m unittest discover -s tests -v`.

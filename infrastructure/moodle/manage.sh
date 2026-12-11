@@ -4,7 +4,7 @@ HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 usage() { echo 'Usage: bash manage.sh {configure|config [--example]|demo|up|seed|test|status|logs|backup|down|purge --volumes}'; }
 case "${1:-help}" in
   help|-h|--help) usage; exit 0 ;;
-  configure) python3 "$HERE/operations/configure.py"; exit ;;
+  configure) python3 "$HERE/scripts/configure.py"; exit ;;
   config)
     case "${2:-}" in
       '') envfile="$HERE/.env"; [[ -f "$envfile" ]] || envfile="$HERE/.env.example" ;;
@@ -16,7 +16,7 @@ case "${1:-help}" in
   demo|up|seed|test|status|logs|backup|down) ;;
   *) usage >&2; exit 1 ;;
 esac
-[[ -f "$HERE/.env" ]] || { echo "Copy $HERE/.env.example to $HERE/.env and set passwords first." >&2; exit 1; }
+[[ -f "$HERE/.env" ]] || { echo "Create the local configuration with: bash $HERE/manage.sh configure" >&2; exit 1; }
 dc=(docker compose --env-file "$HERE/.env" -f "$HERE/compose.yaml")
 start_stack() {
   # Build Moodle once. The installer and cron use the exact same local image.
@@ -36,7 +36,7 @@ test_lab() {
   # Verify the same address that users open, including the published gateway port.
   local url
   url="$("${dc[@]}" exec -T moodle printenv MOODLE_URL)"
-  python3 "$HERE/operations/check-http.py" "$url"
+  python3 "$HERE/scripts/check-http.py" "$url"
 }
 
 case "$1" in
@@ -46,7 +46,7 @@ case "$1" in
   test) test_lab ;;
   status) "${dc[@]}" ps -a ;;
   logs) "${dc[@]}" logs --tail=100 ;;
-  backup) bash "$HERE/operations/backup.sh" ;;
+  backup) bash "$HERE/scripts/backup.sh" ;;
   down) "${dc[@]}" down ;;
   purge) "${dc[@]}" down --volumes ;;
 esac

@@ -1,20 +1,23 @@
 name: k6-moodle-lab
-# Web, install, and cron use the same Moodle build and data volume.
+
+# Web, installer, and cron share the same Moodle application image and data volume.
+x-logging: &rotated_logs
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
 x-moodle: &moodle
   image: ${COMPOSE_PROJECT_NAME:-k6-moodle-lab}-app:local
   pull_policy: never
   init: true
   networks: [backend]
   security_opt: [no-new-privileges:true]
-  logging: &rotated_logs
-    driver: json-file
-    options:
-      max-size: 10m
-      max-file: "3"
+  logging: *rotated_logs
   environment: &moodle_environment
     POSTGRES_DB: ${POSTGRES_DB:-moodle}
     POSTGRES_USER: ${POSTGRES_USER:-moodle}
-    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy infrastructure/moodle/.env.example to infrastructure/moodle/.env}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run bash infrastructure/moodle/manage.sh configure}
     MOODLE_URL: ${MOODLE_URL:-http://localhost:8080}
   volumes:
     - moodledata:/var/www/moodledata
@@ -22,11 +25,11 @@ x-moodle: &moodle
 services:
   db:
     extends:
-      file: ./database/compose.yaml
+      file: ./compose.db.yaml
       service: db
     logging: *rotated_logs
 
-  # Run installation once and gate the web service on its exit status.
+  # Run database installation once and gate the web service on its exit status.
   init:
     <<: *moodle
     user: www-data
@@ -46,7 +49,7 @@ services:
     <<: *moodle
     build:
       context: .
-      dockerfile: www/Dockerfile
+      dockerfile: docker/app.Dockerfile
       args:
         MOODLE_REF: ${MOODLE_REF:-v4.5.8}
     environment:
@@ -62,6 +65,7 @@ services:
       interval: 15s
       timeout: 10s
       retries: 20
+
   cron:
     <<: *moodle
     user: www-data
@@ -81,7 +85,9 @@ services:
   gateway:
     logging: *rotated_logs
     pull_policy: never
-    build: ./gateway
+    build:
+      context: .
+      dockerfile: docker/gateway.Dockerfile
     image: ${COMPOSE_PROJECT_NAME:-k6-moodle-lab}-gateway:local
     restart: unless-stopped
     networks: [entry, backend]
@@ -109,6 +115,7 @@ networks:
   backend:
     internal: true
   entry: {}
+
 volumes:
   pgdata:
   moodledata:
