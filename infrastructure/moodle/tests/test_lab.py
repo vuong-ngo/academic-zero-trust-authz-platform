@@ -60,6 +60,31 @@ class LabConfigurationTests(unittest.TestCase):
             self.assertNotEqual(subprocess.run(command, capture_output=True).returncode, 0)
             self.assertEqual(before, (folder / '.env').read_bytes())
 
+    def test_lan_configuration_preserves_credentials(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            (folder / 'scripts').mkdir()
+            shutil.copyfile(LAB / 'scripts/configure.py', folder / 'scripts/configure.py')
+            shutil.copyfile(LAB / '.env.example', folder / '.env.example')
+            command = ['python3', str(folder / 'scripts/configure.py')]
+            subprocess.run(command, check=True, capture_output=True)
+            env_path = folder / '.env'
+            before = dict(line.split('=', 1) for line in env_path.read_text().splitlines() if '=' in line)
+
+            for url in ('http://localhost:8080', 'https://moodle.example.test', 'http://moodle.example.test/lab'):
+                rejected = subprocess.run([*command, '--lan-url', url], capture_output=True)
+                self.assertNotEqual(rejected.returncode, 0)
+            url = 'http://moodle.example.test:18080'
+            subprocess.run([*command, '--lan-url', url + '/'], check=True, capture_output=True)
+
+            after = dict(line.split('=', 1) for line in env_path.read_text().splitlines() if '=' in line)
+            self.assertEqual(after, before | {
+                'MOODLE_BIND_IP': '0.0.0.0',
+                'MOODLE_PORT': '18080',
+                'MOODLE_URL': url,
+            })
+            self.assertEqual(env_path.stat().st_mode & 0o777, 0o600)
+
     def test_compose_dependencies_and_storage(self):
         raw = subprocess.check_output(
             [
@@ -68,7 +93,7 @@ class LabConfigurationTests(unittest.TestCase):
                 '--env-file',
                 str(LAB / '.env.example'),
                 '-f',
-                str(LAB / 'compose.yaml'),
+                str(LAB / 'docker-compose.yml'),
                 'config',
                 '--format',
                 'json',
@@ -90,7 +115,7 @@ class LabConfigurationTests(unittest.TestCase):
         gateway = services['gateway']
         self.assertEqual(set(gateway['networks']), {'entry', 'backend'})
         self.assertEqual(len(gateway['ports']), 1)
-        self.assertEqual(gateway['ports'][0]['host_ip'], '127.0.0.1')
+        self.assertEqual(gateway['ports'][0]['host_ip'], '0.0.0.0')
         self.assertEqual(int(gateway['ports'][0]['target']), 8080)
         self.assertEqual(gateway['depends_on']['moodle']['condition'], 'service_healthy')
         self.assertTrue(gateway['read_only'])
@@ -117,7 +142,7 @@ class LabConfigurationTests(unittest.TestCase):
                 '--env-file',
                 str(LAB / '.env.example'),
                 '-f',
-                str(LAB / 'compose.yaml'),
+                str(LAB / 'docker-compose.yml'),
                 'config',
                 '--format',
                 'json',
@@ -177,7 +202,7 @@ class LabConfigurationTests(unittest.TestCase):
 
         ref_re = re.compile(r'/opt/[A-Za-z0-9._/-]+')
         files_to_scan = [
-            LAB / 'compose.yaml',
+            LAB / 'docker-compose.yml',
             LAB / 'manage.sh',
             LAB / 'scripts' / 'backup.sh',
             LAB / 'config' / 'moodle' / 'config.php',

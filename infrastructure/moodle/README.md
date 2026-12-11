@@ -13,6 +13,18 @@ bash manage.sh demo
 
 Open the address in `MOODLE_URL`. The default is [http://localhost:8080](http://localhost:8080). The local `.env` sets the admin username (`MOODLE_ADMIN_USER`, default `admin`), admin password (`MOODLE_ADMIN_PASSWORD`) and demo account password (`LAB_USER_PASSWORD`). The gateway serves HTTP on the host binding set by `MOODLE_BIND_IP` and `MOODLE_PORT`. Set `MOODLE_URL` to the matching browser address, including the port.
 
+### Access from another LAN device
+
+The gateway publishes port `8080` on all IPv4 interfaces by default. Set a single URL that browsers on the LAN can resolve and reach. Replace the example IP with the address of your Docker host.
+
+```bash
+bash manage.sh network http://192.168.1.50:8080
+bash manage.sh up
+bash manage.sh test
+```
+
+The `network` command updates the gateway binding, published port and Moodle URL in the existing private `.env`. Use that URL on the server and client devices. For a lab restricted to the Docker host, set `MOODLE_BIND_IP=127.0.0.1` and `MOODLE_URL=http://localhost:8080` in `.env`. The supplied gateway serves HTTP for LAN lab use. A public deployment needs an HTTPS endpoint and a fixed DNS name. [Moodle site URL configuration](https://docs.moodle.org/405/en/Configuration_file#Setting_.24CFG-.3Ewwwroot_correctly)
+
 `demo` builds the images, starts the services, seeds the courses, and runs the smoke test. You can rerun it against an existing lab. It updates original starter content from earlier releases to include both languages and retains edits, submissions, and grades. The K6 usernames and course codes are stable identifiers used by the project test cases.
 
 ## User guide
@@ -76,7 +88,7 @@ flowchart LR
 | `init`    | Installs an empty database or checks the existing Moodle version. Applies the site name to legacy defaults | Exits successfully                                            |
 | `moodle`  | Serves the bilingual Boost interface and native Moodle permissions                                         | Returns the login form                                        |
 | `cron`    | Executes scheduled tasks once per minute                                                                   | Records a successful invocation within the last three minutes |
-| `gateway` | Routes browser traffic to Moodle from loopback                                                             | Can reach the Moodle login page                               |
+| `gateway` | Publishes the Moodle web entry point on the configured host interfaces                                     | Can reach the Moodle login page                               |
 
 The CLI builds one application image shared by `moodle`, `init`, and `cron`, plus a separate Nginx image. Startup begins with PostgreSQL, runs the installer, then starts Moodle. The gateway and cron start after Moodle is ready. The source folder has no runtime mounts.
 
@@ -86,8 +98,8 @@ The CLI builds one application image shared by `moodle`, `init`, and `cron`, plu
 
 | Path              | Purpose                                                                                             |
 | ----------------- | --------------------------------------------------------------------------------------------------- |
-| `compose.yaml`    | Stack entry point, shared images, service order, networks, and volumes                              |
-| `compose.db.yaml`  | PostgreSQL service, environment, readiness probe, and volume mount. Loaded by Moodle's `compose.yaml` |
+| `docker-compose.yml`    | Stack entry point, shared images, service order, networks, and volumes                              |
+| `docker-compose.db.yml`  | PostgreSQL service, environment, readiness probe, and volume mount. Loaded by Moodle's `docker-compose.yml` |
 | `.env.example`     | Environment template for validation and credential generation |
 | `docker/`         | Dockerfiles for the shared Moodle app image (`app.Dockerfile`) and Nginx (`gateway.Dockerfile`)     |
 | `config/`         | Runtime configurations: Moodle (`config.php`, Boost SCSS), PHP (`php.ini`), and Nginx (`nginx.conf`)|
@@ -114,6 +126,7 @@ Run `bash manage.sh configure` to generate private credentials in `.env`. The `r
 
 | Command                                         | Behavior                                                                                                    |
 | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `bash manage.sh network HTTP_URL`                | Set the LAN URL and published port without changing existing credentials                                      |
 | `bash manage.sh config`                         | Validate Compose using the active environment. Use `config --example` to check the template                 |
 | `bash manage.sh up`                             | Build and start services without seeding                                                                    |
 | `bash manage.sh seed`                           | Apply the Boost styles and provision sample accounts, courses, and activities                               |

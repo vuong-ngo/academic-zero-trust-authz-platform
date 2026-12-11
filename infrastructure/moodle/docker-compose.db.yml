@@ -1,4 +1,4 @@
-# Standalone PostgreSQL service definition extended by infrastructure/moodle/compose.yaml.
+# Standalone PostgreSQL service definition extended by infrastructure/moodle/docker-compose.yml.
 services:
   db:
     image: ${POSTGRES_IMAGE:-postgres:16-bookworm}
