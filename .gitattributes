@@ -1,0 +1,2 @@
+# Shell scripts are executed by Linux containers, including on Docker Desktop hosts.
+*.sh text eol=lf
